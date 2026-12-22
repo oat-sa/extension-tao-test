@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Bulk duplicate action tests</title>
+<base href="/tao/views/">
+<link rel="stylesheet" href="js/lib/qunit/qunit.css">
+<script src="js/lib/qunit/qunit.js"></script>
+<script src="js/lib/require.js"></script>
+<script src="/taoTests/views/js/test/controller/tests/action/mocks.js"></script>
+<script>
+QUnit.config.autostart = false;
+require(['/tao/ClientConfig/config'], function() {
+    requirejs.config({map: {
+    "taoTests/controller/tests/action": {
+        "layout/actions/binder": "taoTests/test/controller/tests/action/binderMock",
+        "core/request": "taoTests/test/controller/tests/action/requestMock",
+        "ui/dialog/confirm": "taoTests/test/controller/tests/action/confirmMock",
+        "ui/feedback": "taoTests/test/controller/tests/action/feedbackMock",
+        "ui/taskQueue/taskQueue": "taoTests/test/controller/tests/action/taskQueueMock",
+        "core/logger": "taoTests/test/controller/tests/action/loggerMock",
+        "layout/actions": "taoTests/test/controller/tests/action/emptyMock",
+        "layout/section": "taoTests/test/controller/tests/action/emptyMock",
+        "form/translation": "taoTests/test/controller/tests/action/emptyMock",
+        "services/translation": "taoTests/test/controller/tests/action/emptyMock",
+        "taoTests/previewer/factory": "taoTests/test/controller/tests/action/emptyMock"
+    }
+}});
+    require(["taoTests/test/controller/tests/action/test"], function() { QUnit.start(); });
+});
+</script></head><body><div id="qunit"></div><div id="qunit-fixture"></div></body></html>
