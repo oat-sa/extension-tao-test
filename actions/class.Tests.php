@@ -35,14 +35,17 @@ use oat\tao\model\controller\SignedFormInstance;
 use oat\tao\model\resources\Service\ClassDeleter;
 use oat\tao\model\routing\AnnotationReader\security;
 use oat\taoTests\models\Form\Modifier\FormModifierProxy;
-use oat\taoTests\models\Translation\Form\Modifier\TranslationFormModifierProxy;
+use oat\taoTests\models\Translation\Form\Modifier\TranslationFormModifierProxy
+    as TranslationFormModifierProxy;
 use tao_helpers_form_FormContainer as FormContainer;
 use oat\generis\model\resource\Service\ResourceDeleter;
 use oat\tao\model\resources\Contract\ClassDeleterInterface;
 use oat\generis\model\resource\Contract\ResourceDeleterInterface;
-use oat\generis\model\resource\exception\ResourceDeletionException;
+use oat\generis\model\resource\exception\ResourceDeletionException
+    as ResourceDeletionException;
 use oat\tao\model\resources\Exception\PartialClassDeletionException;
-use oat\tao\model\Lists\Business\Validation\DependsOnPropertyValidator;
+use oat\tao\model\Lists\Business\Validation\DependsOnPropertyValidator
+    as DependsOnPropertyValidator;
 use oat\tao\model\Translation\Service\TranslationSyncService;
 
 /**
