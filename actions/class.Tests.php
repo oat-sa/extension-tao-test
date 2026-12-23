@@ -1,6 +1,5 @@
 <?php
 
-// phpcs:disable Generic.Files.LineLength
 /*
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -16,11 +15,16 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  *
- * Copyright (c) 2002-2008 (original work) Public Research Centre Henri Tudor & University of Luxembourg (under the project TAO & TAO2);
- *               2008-2010 (update and modification) Deutsche Institut für Internationale Pädagogische Forschung (under the project TAO-TRANSFER);
- *               2009-2012 (update and modification) Public Research Centre Henri Tudor (under the project TAO-SUSTAIN & TAO-DEV);
+ * Copyright (c) 2002-2008 (original work) Public Research Centre Henri Tudor & University of
+ * Luxembourg (under the project TAO & TAO2);
+ *               2008-2010 (update and modification) Deutsche Institut für Internationale
+ *               Pädagogische Forschung (under the project TAO-TRANSFER);
+ *               2009-2012 (update and modification) Public Research Centre Henri Tudor (under
+ *               the project TAO-SUSTAIN & TAO-DEV);
  *
  */
+declare(strict_types=1);
+
 // phpcs:enable
 
 use oat\oatbox\event\EventManager;
@@ -34,14 +38,17 @@ use oat\tao\model\controller\SignedFormInstance;
 use oat\tao\model\resources\Service\ClassDeleter;
 use oat\tao\model\routing\AnnotationReader\security;
 use oat\taoTests\models\Form\Modifier\FormModifierProxy;
-use oat\taoTests\models\Translation\Form\Modifier\TranslationFormModifierProxy;
+use oat\taoTests\models\Translation\Form\Modifier\TranslationFormModifierProxy
+    as TranslationFormModifierProxy;
 use tao_helpers_form_FormContainer as FormContainer;
 use oat\generis\model\resource\Service\ResourceDeleter;
 use oat\tao\model\resources\Contract\ClassDeleterInterface;
 use oat\generis\model\resource\Contract\ResourceDeleterInterface;
-use oat\generis\model\resource\exception\ResourceDeletionException;
+use oat\generis\model\resource\exception\ResourceDeletionException
+    as ResourceDeletionException;
 use oat\tao\model\resources\Exception\PartialClassDeletionException;
-use oat\tao\model\Lists\Business\Validation\DependsOnPropertyValidator;
+use oat\tao\model\Lists\Business\Validation\DependsOnPropertyValidator
+    as DependsOnPropertyValidator;
 use oat\tao\model\Translation\Service\TranslationSyncService;
 
 /**
@@ -322,6 +329,106 @@ class taoTests_actions_Tests extends tao_actions_SaSModule
     public function cloneInstance()
     {
         return parent::cloneInstance();
+    }
+
+    /**
+     * Queue duplication for selected tests.
+     *
+     * @requiresRight ids READ
+     */
+    public function bulkDuplicate(): void
+    {
+        if (!$this->isRequestPost()) {
+            throw new common_exception_MethodNotAllowed();
+        }
+
+        try {
+            $this->validateCsrf();
+        } catch (common_exception_Unauthorized $exception) {
+            $this->response = $this->getPsrResponse()->withStatus(403, __('Unable to process your request'));
+            return;
+        }
+
+        $body = $this->getPsrRequest()->getParsedBody();
+        $selection = is_array($body) ? ($body['ids'] ?? null) : null;
+        if (!is_array($selection) || $selection === []) {
+            $this->returnJson(['success' => false, 'errorMessage' => __('Select at least one test.')], 400);
+            return;
+        }
+
+        $ids = [];
+        $instanceClasses = [];
+        $classes = [];
+        foreach ($selection as $entry) {
+            if (!is_array($entry) || !is_string($entry['id'] ?? null) || !is_string($entry['signature'] ?? null)) {
+                $this->returnJson(['success' => false, 'errorMessage' => __('Invalid test selection.')], 400);
+                return;
+            }
+            $this->signatureValidator->checkSignature($entry['signature'], $entry['id']);
+            $this->validateInstanceRoot($entry['id']);
+            $selectedResource = $this->getResource($entry['id']);
+            if ($selectedResource->isClass()) {
+                $class = $this->getClass($entry['id']);
+                $parent = current($class->getParentClasses());
+                $expectedParent = $entry['classUri'] ?? null;
+                if (!$parent || !is_string($expectedParent) || $parent->getUri() !== $expectedParent) {
+                    $this->returnJson(
+                        ['success' => false, 'errorMessage' => __('The selected class has changed parent.')],
+                        400
+                    );
+                    return;
+                }
+                $classes[$class->getUri()] = ['parent' => $parent->getUri()];
+            } else {
+                $types = $this->getResource($entry['id'])->getTypes();
+                if (count($types) !== 1) {
+                    $this->returnJson(['success' => false, 'errorMessage' => __('Invalid resource class.')], 400);
+                    return;
+                }
+                $actualClass = reset($types)->getUri();
+                $expectedClass = $entry['classUri'] ?? null;
+                if ($expectedClass !== null && $expectedClass !== $actualClass) {
+                    $this->returnJson(
+                        ['success' => false, 'errorMessage' => __('The selected resource has changed class.')],
+                        400
+                    );
+                    return;
+                }
+                $instanceClasses[$entry['id']] = $actualClass;
+                $ids[] = $entry['id'];
+            }
+        }
+
+        try {
+            $task = $this->getPsrContainer()->get(\oat\tao\model\taskQueue\QueueDispatcherInterface::SERVICE_ID)
+                ->createTask(
+                    new \oat\taoTests\models\Task\BulkDuplicateTestsTask(),
+                    [
+                        'ids' => array_values(array_unique($ids)),
+                        'classes' => $classes,
+                        'instanceClasses' => $instanceClasses,
+                    ],
+                    __('Duplicate %d tests', count(array_unique($ids)) + count($classes))
+                );
+            if (!$task->isEnqueued()) {
+                $this->returnJson(['success' => false, 'errorMessage' => __('Unable to queue test duplication.')], 500);
+                return;
+            }
+            $this->returnTaskJson($task);
+        } catch (Throwable $exception) {
+            $this->logError('Unable to queue test duplication.', ['exception' => $exception]);
+            $this->returnJson(['success' => false, 'errorMessage' => __('Unable to queue test duplication.')], 500);
+        }
+    }
+
+    /**
+     * Copy multiple tests to a destination class.
+     *
+     * @requiresRight ids WRITE
+     */
+    public function copyAll()
+    {
+        return parent::copyAll();
     }
 
     /**

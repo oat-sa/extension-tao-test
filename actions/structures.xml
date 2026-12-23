@@ -51,10 +51,19 @@
                     <action id="test-export" name="Export" url="/taoTests/TestExport/index" context="resource" group="tree"  weight="5">
                         <icon id="icon-export"/>
                     </action>
+                    <action id="test-export-all" name="Export" url="/taoTests/TestExport/index" context="resource" multiple="true" group="tree" binding="export" weight="5.5">
+                        <icon id="icon-export"/>
+                    </action>
                     <action id="test-duplicate" name="Duplicate" js="duplicateNode" url="/taoTests/Tests/cloneInstance" context="instance" group="tree" weight="6">
                         <icon id="icon-duplicate"/>
                     </action>
+                    <action id="test-duplicate-all" name="Duplicate" url="/taoTests/Tests/bulkDuplicate" context="resource" multiple="true" group="tree" binding="bulkDuplicate" weight="6.5">
+                        <icon id="icon-duplicate"/>
+                    </action>
                     <action id="test-copy-to" name="Copy To" url="/taoTests/Tests/copyInstance" context="instance" group="tree" binding="copyTo" weight="7">
+                        <icon id="icon-copy"/>
+                    </action>
+                    <action id="test-copy-all" name="Copy To" url="/taoTests/Tests/copyAll" context="resource" multiple="true" group="tree" binding="copyTo" weight="7.5">
                         <icon id="icon-copy"/>
                     </action>
                     <action id="test-move-to" name="Move To" url="/taoTests/Tests/moveResource" context="instance" group="tree" binding="moveTo" weight="8">
@@ -63,7 +72,7 @@
                     <action id="class-move-to" name="Move To" url="/taoTests/Tests/moveClass" context="class" group="tree" binding="moveTo" weight="9">
                         <icon id="icon-move-item"/>
                     </action>
-                    <action id="test-move-all" name="Move To" url="/taoTests/Tests/moveAll" context="resource" multiple="true" group="tree" binding="moveTo" weight="10">
+                    <action id="test-move-all" name="Move To" url="/taoTests/Tests/moveAllAsync" context="resource" multiple="true" group="tree" binding="moveTo" weight="10">
                         <icon id="icon-move-item"/>
                     </action>
                     <action id="test-new" name="New test" url="/taoTests/Tests/addInstance" context="resource" group="tree" binding="instanciate" weight="11">
